@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block title %}Ответ № {{ answer.pk }}{% endblock %}
+{% block main %}<a href="/desk/" class="back">← Мой кабинет</a><div class="cols">
+<section>
+<div class="eyebrow">{{ answer.enrollment.course }} · Попытка {{ answer.attempt }}</div><h1>{{ answer.assignment.lesson.title }}</h1>
+<p>{{ answer.assignment.prompt }}</p>
+<h2>Ответ № {{ answer.pk }} · {{ answer.enrollment.student }}</h2>
+<pre>{{ answer.body }}</pre>
+{% if attempts %}<h2>Другие попытки</h2>{% for a in attempts %}{% include 'work.html' %}{% endfor %}{% endif %}
+</section><aside class="panel">
+<span class="tag {{ answer.status }}">{{ answer.get_status_display }}</span>
+{# Повторное выставление оценки блокирует services.review. #}
+{% if answer.grade %}<h2>Оценка · {{ answer.grade.score }} из 5</h2><b>{{ answer.grade.reviewer }}</b>
+<p>{{ answer.grade.feedback|linebreaksbr }}</p>
+{% elif not user.student %}<h2>Проверка работы</h2><p class="muted">1–2 — вернуть на доработку. 3–5 — зачесть урок.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="full">Сохранить оценку</button></form>
+{% else %}<p>После проверки здесь появятся оценка и комментарий.</p>{% endif %}
+<a class="btn outline full" href="{% url 'lesson' answer.assignment.lesson_id %}">{% if user.student and answer.status == 'revise' %}Доработать ответ{% else %}Открыть урок{% endif %}</a>
+<a class="under" href="{% url 'history' answer.enrollment_id %}">История обучения</a></aside></div>{% endblock %}

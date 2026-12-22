@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block title %}{{ user.get_role_display }} · Кабинет{% endblock %}
+{% block main %}
+<div class="between heading"><h1>Мой кабинет</h1><span>{{ user.username }} · {{ user.get_role_display }}</span></div>
+<div class="bar">
+{% if user.student %}<a class="btn" href="/">Найти курс</a><a href="/saved/" class="btn outline">Избранное</a>
+{% else %}{% if user.teacher %}<a class="btn" href="{% url 'new' %}">+ Новый курс</a>{% else %}<a class="btn" href="/admin/">Администрирование</a>{% endif %}<a class="btn outline" href="/report/">Отчёты</a>{% endif %}</div>
+{# Каждый пользователь получает только доступные ему данные из views.desk. #}
+<div class="split">
+<section><h2>{% if user.manager %}Все курсы{% else %}Мои курсы{% endif %}</h2>
+{% if user.student %}
+{% for e in entries %}<div class="row"><a class="thumb" href="{% url 'course' e.course_id %}">{% include 'cover.html' with course=e.course %}</a>
+<div class="grow"><a href="{% url 'course' e.course_id %}"><strong>{{ e.course }} →</strong></a>{% include 'progress.html' %}<a class="under" href="{% url 'history' e.pk %}">История</a></div></div>
+{% empty %}<p>Выберите курс в каталоге, чтобы начать обучение.</p>{% endfor %}
+{% else %}
+{% for c in owned %}<a class="row" href="{% url 'course' c.pk %}"><div class="thumb">{% include 'cover.html' with course=c %}</div><div class="grow"><strong>{{ c }}</strong><div class="meta">{{ c.teacher }} · Студентов — {{ c.audience }}{% if not c.published %} · Скрыт{% endif %}</div></div>→</a>
+{% empty %}<p>Создайте первый курс и добавьте урок.</p>{% endfor %}
+{% endif %}
+</section>
+<section><h2>{% if user.student %}Мои ответы{% else %}Ответы студентов{% endif %}</h2>
+<form class="filter bar" method="get"><select name="status" aria-label="Статус проверки"><option value="">Все статусы</option>
+{% for val,label in states %}<option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<button class="outline">Показать</button></form>
+{% for a in page %}{% include 'work.html' %}{% empty %}<p class="muted">Ответов пока нет.</p>{% endfor %}{% include 'pager.html' %}</section>
+</div>{% endblock %}

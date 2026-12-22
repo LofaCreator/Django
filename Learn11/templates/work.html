@@ -1,0 +1,4 @@
+{# Одна строка в кабинете и списке попыток. #}
+<a class="row" href="{% url 'answer' a.pk %}"><div class="grow"><strong>{{ a.assignment.lesson.title }}</strong>
+<div class="meta">{{ a.enrollment.student }} · Попытка {{ a.attempt }} · {{ a.created|date:'d.m.Y' }}</div></div>
+<span class="tag {{ a.status }}">{{ a.get_status_display }}{% if a.grade %} · {{ a.grade.score }}/5{% endif %}</span></a>

@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}Удаление{% endblock %}
+{% block main %}<section class="narrow"><h1>Подтвердите удаление</h1><p>{{ object }}</p>
+{# Защиту записей с историей проверяет views.remove. #}
+<form method="post" class="bar">{% csrf_token %}<button>Удалить</button><a class="under" href="{% url 'course' course.pk %}">Отмена</a></form></section>{% endblock %}

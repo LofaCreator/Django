@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block title %}{{ lesson.title }}{% endblock %}
+{% block main %}
+<a class="back" href="{% url 'course' lesson.course_id %}">← {{ lesson.course }}</a>
+<div class="cols"><section>
+<div class="eyebrow">Урок {{ lesson.number }} · {{ lesson.minutes }} мин</div><h1>{{ lesson.title }}</h1>
+<div class="reading">{{ lesson.content|linebreaks }}</div>
+{% if not entry %}<div class="bar"><a class="btn outline" href="{% url 'lesson_edit' lesson.course_id lesson.pk %}">Изменить урок</a>
+{% if not lesson.course.enrollments.exists %}<a class="under" href="{% url 'remove' 'lesson' lesson.pk %}">Удалить урок</a>{% endif %}</div>{% endif %}
+{% if lesson.task %}
+<h2>Практическое задание</h2><div class="reading">{{ lesson.task.prompt|linebreaks }}</div>
+{% if lesson.task.due %}<p>Срок сдачи — {{ lesson.task.due|date:'d.m.Y' }} до конца дня по Москве</p>{% endif %}
+{% if entry and not last or entry and last.status == 'revise' %}
+{% if last %}<p class="notice">На доработке · {{ last.grade.feedback }}</p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Отправить ответ</button></form>
+{% else %}{{ form.errors }}{% endif %}
+<h2>{% if entry %}Мои попытки{% else %}Ответы студентов{% endif %}</h2>
+{% for a in attempts %}{% include 'work.html' %}{% empty %}<p class="muted">Ответов пока нет.</p>{% endfor %}
+{% elif entry %}
+{% if done %}<p class="tag passed">Урок пройден</p>{% else %}
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}<button name="action" value="complete">Отметить пройденным</button></form>{% endif %}
+{% endif %}
+{% if next_lesson %}<p><a class="under" href="{% url 'lesson' next_lesson.pk %}">Далее · {{ next_lesson.title }} →</a></p>{% endif %}
+</section><aside class="panel">
+{% if entry %}{% include 'progress.html' with e=entry %}<a class="under" href="{% url 'history' entry.pk %}">История обучения</a>{% endif %}
+<h2>Материалы</h2>
+{# PDF скачивается через защищённый маршрут, чтобы не раскрывать файл посторонним. #}
+{% for note in lesson.materials.all %}<div class="note"><strong>{{ note.title }}</strong><p>{{ note.text|linebreaksbr }}</p>
+{% if note.file %}<a class="under" href="{% url 'download' note.pk %}">Скачать PDF</a>{% endif %}
+{% if not entry %}<div class="bar"><a class="under" href="{% url 'material_edit' lesson.pk note.pk %}">Изменить</a><a class="under" href="{% url 'remove' 'material' note.pk %}">Удалить</a></div>{% endif %}</div>
+{% empty %}<p class="muted">Всё необходимое есть в тексте урока.</p>{% endfor %}
+{% if not entry %}<a class="btn outline" href="{% url 'material_new' lesson.pk %}">+ Добавить материал</a>{% endif %}
+</aside></div>{% endblock %}

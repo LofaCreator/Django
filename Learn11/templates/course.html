@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% block title %}{{ course }}{% endblock %}
+{% block main %}
+<a href="/" class="back">← Каталог курсов</a>
+<div class="cols"><section>
+<div class="eyebrow">{{ course.category }} · {{ course.get_level_display }}{% if not course.published %} · Скрыт{% endif %}</div>
+<h1>{{ course.title }}</h1><p class="lead">{{ course.description }}</p>
+<p>Преподаватель · <strong>{{ course.teacher }}</strong></p>
+<div class="between"><h2>Программа курса</h2><span class="muted">{{ course.duration }} мин</span></div>
+{# До записи гость видит программу, но доступ к содержимому проверяет lesson_access. #}
+{% for l in lessons %}
+<div class="row"><span class="num {% if l.pk in done %}ok{% endif %}">{% if l.pk in done %}✓{% else %}{{ l.number }}{% endif %}</span><div class="grow">
+{% if manage or entry %}<a href="{% url 'lesson' l.pk %}"><strong>{{ l.title }} →</strong></a>{% else %}<strong>{{ l.title }}</strong>{% endif %}
+<div class="meta">{{ l.minutes }} мин · {% if l.task %}Практика{% if l.task.due %} · до {{ l.task.due|date:'d.m.Y' }}{% endif %}{% else %}Теория{% endif %}</div></div></div>
+{% empty %}<p class="muted">Уроков пока нет.</p>{% endfor %}
+{% if manage %}
+{% if not students %}<a href="{% url 'lesson_new' course.pk %}" class="btn outline">+ Добавить урок</a>
+{% else %}<h2>Студенты</h2>{% for e in students %}<a class="row" href="{% url 'history' e.pk %}"><div class="grow">{{ e.student }}</div>{{ e.progress }}% →</a>{% endfor %}{% endif %}
+{% endif %}
+</section>
+<aside class="panel">
+<div class="poster">{% include 'cover.html' %}{% if course.published %}{% include 'favorite.html' %}{% endif %}</div>
+{% if manage %}<h2>Управление курсом</h2>
+<a class="btn full" href="{% url 'course_edit' course.pk %}">Изменить курс</a>
+{% if not students %}<a class="under" href="{% url 'remove' 'course' course.pk %}">Удалить курс</a>{% else %}<p class="muted">На курсе есть студенты. Состав уроков зафиксирован.</p>{% endif %}
+{% elif entry %}
+{% include 'progress.html' with e=entry %}
+{% if resume %}<a class="btn full" href="{% url 'lesson' resume.pk %}">Продолжить обучение</a>{% else %}<h2>Курс пройден</h2>{% endif %}
+<a class="under" href="{% url 'history' entry.pk %}">История обучения</a>
+{% elif user.student %}<p>Уроков — {{ course.quantity }} · {{ course.duration }} мин</p>
+<form method="post" action="{% url 'join' course.pk %}">{% csrf_token %}<button class="full">Записаться на курс</button></form>
+{% elif not user.is_authenticated %}<a class="btn full" href="/login/?next={{ request.path }}">Войти и записаться</a>
+{% else %}<p class="muted">Запись доступна студентам.</p>{% endif %}
+</aside></div>{% endblock %}

@@ -1,0 +1,42 @@
+{% load static %}<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Каталог курсов{% endblock %} · Среда</title>
+<link rel="stylesheet" href="{% static 'main.css' %}"><script src="{% static 'ui.js' %}" defer></script>
+</head>
+<body>
+{# Общий набор значков. В шаблоне страницы достаточно указать id в use. #}
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21S2 15 2 8.5a5.5 5.5 0 0 1 10-3.1A5.5 5.5 0 0 1 22 8.5C22 15 12 21 12 21Z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+</svg>
+<header><nav class="wrap top">
+<a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 10 18 2l15 8-15 8zM3 18l15 8 15-8M3 26l15 8 15-8"/></svg>Среда</a>
+{% block search %}<a class="quiet" href="/">Все курсы</a>{% endblock %}
+<div class="account">
+{% if user.is_authenticated %}
+<a class="plainlink" href="/desk/">Мой кабинет</a>
+<a class="savelink" href="/saved/" aria-label="Избранное"><svg><use href="#heart"/></svg></a>
+{% else %}<a class="plainlink" href="/register/">Регистрация</a><a class="btn" href="{% url 'login' %}">Войти</a>{% endif %}
+{% if user.is_authenticated %}
+{# Роль определяет пункты меню. Сервер дополнительно проверяет право при каждом запросе. #}
+<details class="profile"><summary aria-label="Меню профиля"><svg><use href="#menu"/></svg><b>{{ user.username|first|upper }}</b></summary>
+<div class="dropdown">
+<div><strong>{{ user }}</strong><br><span class="muted">{{ user.get_role_display }}</span></div>
+<a href="/">Каталог курсов</a><a href="/desk/">Мой кабинет</a><a href="/saved/">Избранное</a>
+{% if user.teacher %}<a href="/courses/new/">Новый курс</a>{% endif %}
+{% if user.teacher or user.manager %}<a href="/report/">Отчёты</a>{% endif %}
+{% if user.manager %}<a href="/admin/">Администрирование</a>{% endif %}
+<form method="post" action="/logout/">{% csrf_token %}<button class="link">Выйти</button></form>
+</div></details>{% endif %}
+</div></nav></header>
+<main class="wrap">
+{% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+{% block main %}{% endblock %}
+</main>
+<footer><div class="wrap bar"><span>© 2026 Среда</span><a href="/">Каталог</a>{% if user.is_authenticated %}<a href="/desk/">Мой кабинет</a>{% else %}<a href="/register/">Регистрация</a>{% endif %}</div></footer>
+</body></html>

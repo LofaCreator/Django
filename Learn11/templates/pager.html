@@ -1,0 +1,6 @@
+{# querystring оставляет выбранные фильтры при переходе между страницами. #}
+{% if page.has_other_pages %}<nav class="pager" aria-label="Страницы">
+{% if page.has_previous %}<a href="{% querystring page=1 %}">Первая</a><a aria-label="Назад" href="{% querystring page=page.previous_page_number %}">‹</a>{% endif %}
+{% for n in page.paginator.page_range %}{% if n == page.number %}<b aria-current="page">{{ n }}</b>{% elif n > page.number|add:"-3" and n < page.number|add:"3" %}<a href="{% querystring page=n %}">{{ n }}</a>{% endif %}{% endfor %}
+{% if page.has_next %}<a aria-label="Далее" href="{% querystring page=page.next_page_number %}">›</a><a href="{% querystring page=page.paginator.num_pages %}">Последняя</a>{% endif %}
+</nav>{% endif %}

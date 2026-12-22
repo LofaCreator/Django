@@ -1,0 +1,3 @@
+{# Процент считает Enrollment.progress. Всегда показываем также числитель и знаменатель. #}
+<div class="between progresslabel"><span>Пройдено {{ e.passed }} из {{ e.total }}</span><strong>{{ e.progress }}%</strong></div>
+<progress aria-label="Прогресс" max="100" value="{{ e.progress }}">{{ e.progress }}%</progress>

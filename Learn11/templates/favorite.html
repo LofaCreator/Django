@@ -1,0 +1,6 @@
+{# Закладка привязана к пользователю. POST сохраняет исходные параметры поиска. #}
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'favorite' course.pk %}" class="save">{% csrf_token %}
+<input type="hidden" name="next" value="{{ request.get_full_path }}">
+<button class="heart {% if course.marked %}active{% endif %}" aria-label="{% if course.marked %}Убрать из избранного{% else %}В избранное{% endif %}" aria-pressed="{{ course.marked|yesno:'true,false' }}"><svg><use href="#heart"/></svg></button></form>
+{% else %}<a class="heart save" aria-label="Войдите для сохранения" href="/login/?next={{ request.get_full_path|urlencode }}"><svg><use href="#heart"/></svg></a>{% endif %}

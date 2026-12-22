@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ title|default:'Вход' }}{% endblock %}
+{% block main %}<section class="narrow">
+{% if course %}<a class="back" href="{% url 'course' course.pk %}">← {{ course }}</a>{% endif %}
+<h1>{{ title|default:'Вход' }}</h1>{% if hint %}<p class="muted">{{ hint }}</p>{% endif %}
+{# Поля описаны в forms.py. multipart нужен для загрузки учебного PDF. #}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+<button type="submit">{{ submit|default:'Войти' }}</button></form>
+{% if not title %}<p>Ещё нет аккаунта? <a class="under" href="/register/">Регистрация</a></p>{% endif %}
+</section>{% endblock %}

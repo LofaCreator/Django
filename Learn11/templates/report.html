@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block title %}Отчёт · {{ user.get_role_display }}{% endblock %}
+{% block main %}<a href="/desk/" class="back">← Мой кабинет</a>
+<div class="between"><h1>Отчёт об обучении</h1>{% if tables %}<a class="btn outline" href="#tables">Таблицы базы данных ↓</a>{% endif %}</div>
+<p class="muted">{% if user.manager %}Все курсы{% else %}Ваши курсы{% endif %} · За всё время · Средняя оценка учитывает все проверенные попытки</p>
+{# Итоги из aggregate. Новую общую метрику добавляй в views.report и в этот блок. #}
+<div class="stats"><div>Студенты<b>{{ totals.students }}</b></div><div>Попытки<b>{{ totals.count }}</b></div><div>На проверке<b>{{ totals.waiting }}</b></div><div>Средняя оценка<b>{{ totals.average|floatformat:2|default:"—" }}</b></div><div>Курсов пройдено<b>{{ totals.finished }}</b></div></div>
+<h2>По курсам</h2>
+<div class="scroll"><table><thead><tr><th>Курс</th><th>Студенты</th><th>Попытки</th><th>На проверке</th><th>Средняя оценка</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td><a class="under" href="{% url 'course' r.pk %}">{{ r.title }}</a></td><td>{{ r.audience }}</td><td>{{ r.works }}</td><td>{{ r.waiting }}</td><td>{{ r.average|floatformat:2|default:"—" }}</td></tr>{% empty %}<tr><td colspan="5">Нет курсов</td></tr>{% endfor %}</tbody></table></div>
+<h2>Прогресс студентов</h2>
+{% for e in entries %}<a class="row" href="{% url 'history' e.pk %}"><div class="grow"><strong>{{ e.student }}</strong> · {{ e.course }}</div><span>{{ e.passed }} из {{ e.total }} · {{ e.progress }}% →</span></a>{% empty %}<p>Студентов пока нет.</p>{% endfor %}
+{# Каждое имя открывает список записей с повторной проверкой прав Django Admin. #}
+{% if tables %}<section id="tables"><h2>Таблицы базы данных</h2><p class="muted">Выберите таблицу, чтобы открыть записи в панели администратора.</p>
+<div class="scroll"><table><thead><tr><th>Таблица</th><th>Данные</th><th>Связи</th></tr></thead>
+<tbody>{% for t in tables %}<tr><td><a class="under" href="{{ t.url }}">{{ t.name }}</a></td><td>{{ t.label }}</td><td>{{ t.links|join:" · "|default:"—" }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}

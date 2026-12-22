@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}История обучения{% endblock %}
+{% block main %}<div class="medium"><a class="back" href="{% url 'course' entry.course_id %}">← {{ entry.course }}</a>
+<h1>История обучения</h1><strong>{{ entry.student }}</strong>
+{% include 'progress.html' with e=entry %}
+{# В ленте сначала новые события, старые версии ответов доступны по номеру. #}
+{% for event in events %}<div class="row"><div class="grow"><strong>{% if event.before %}{{ event.before }} → {% endif %}{{ event.after }}</strong>
+{% if event.lesson %}<div>{{ event.lesson.title }}</div>{% endif %}
+<div class="meta">{{ event.created|date:"d.m.Y H:i" }} · {{ event.actor }}</div></div>
+{% if event.submission %}<a class="under" href="{% url 'answer' event.submission_id %}">Ответ № {{ event.submission_id }}</a>{% endif %}</div>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+<defs><linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#ffeec4"/><stop offset="1" stop-color="#f6c151"/></linearGradient>
+<linearGradient id="ball" x2=".7" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1b1638" stop-opacity=".42"/></linearGradient>
+<filter id="s" x="-60%" y="-60%" width="230%" height="250%"><feDropShadow dx="3" dy="15" stdDeviation="13" flood-color="#201e43" flood-opacity=".2"/></filter>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" opacity=".48"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H600V420H0Z"/><g transform="rotate(-10 230 190)" filter="url(#s)"><rect x="128" y="70" width="211" height="269" rx="5" fill="#fff9e8"/><path d="M148 110h170M148 280h170" fill="none" stroke="#de9671" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="146" y="278" font-family="Georgia, serif" font-size="227" fill="#22252d">A</text></g><g transform="rotate(12 390 216)" filter="url(#s)"><rect x="300" y="106" width="179" height="223" rx="6" fill="#20253a"/><text x="332" y="278" font-weight="bold" font-family="Georgia, serif" font-size="195" fill="#fff5c8">a</text></g><circle cx="294" cy="329" r="26" fill="#ff705f"/><circle cx="294" cy="329" r="26" fill="url(#ball)"/></svg>
